@@ -87,7 +87,7 @@ Sau khi gỡ, xoá BeKey khỏi **Input Sources**.
 | Không thấy BeKey khi bấm **+** | Đăng xuất rồi đăng nhập lại, sau đó thêm lại |
 | Không thấy biểu tượng **V** trên thanh menu (thường sau khi cài lại) | Trong **Input Sources**, xoá BeKey (**−**) rồi thêm lại (**+**) |
 | Đã chọn BeKey nhưng gõ không ra dấu | Chạy `open ~/Library/Input\ Methods/BeKey.app`. Nếu vẫn không được ở một ứng dụng đã mở từ trước, thoát hẳn ứng dụng đó (⌘Q) rồi mở lại |
-| Sau khi vào ô mật khẩu, máy kẹt ở **ABC** và không chọn lại được BeKey (kể cả ở ứng dụng khác) | Không phải BeKey: ô mật khẩu bật **Secure Input**, và trình duyệt (Chrome, Safari) vẫn giữ nó khi bạn Tab sang nút hoặc chuyển sang ứng dụng khác mà chưa rời ô. Trong lúc đó macOS khoá mọi bộ gõ về ABC. Quay lại trình duyệt, click vào một ô nhập bất kỳ (hoặc đóng trang đó): BeKey hoạt động lại ngay |
+| Sau khi vào ô mật khẩu, máy kẹt ở **ABC** và không chọn lại được BeKey (kể cả ở ứng dụng khác) | Không phải BeKey: ô mật khẩu bật **Secure Input**, và trình duyệt vẫn giữ nó khi bạn Tab sang nút, hoặc (Chrome) khi bạn chuyển sang ứng dụng khác mà chưa rời ô. Trong lúc đó macOS khoá mọi bộ gõ về ABC; BeKey hiện một thông báo nhỏ phía trên màn hình. Quay lại trình duyệt, click vào một ô nhập bất kỳ (hoặc đóng trang đó): BeKey hoạt động lại ngay |
 | Có ký tự lạ hoặc chữ bị lặp | Kiểm tra xem còn bộ gõ tiếng Việt nào khác đang chạy không và tắt nó |
 | Có gạch chân khi gõ | Nhìn biểu tượng trên thanh menu: nếu không phải **V** thì bạn đang dùng bộ Telex của macOS; xoá nó khỏi Input Sources. Nếu đúng là BeKey: kiểm tra quyền **Accessibility** của BeKey (bật lại công tắc), rồi chạy `pkill -x BeKey; open ~/Library/Input\ Methods/BeKey.app` |
 | Trong terminal, 1–2 ký tự bị gạch chân rồi mất (vd. khi gõ "gõ", "tôi") | Không phải BeKey: plugin **zsh-syntax-highlighting** gạch chân chữ trùng tên thư mục/lệnh (`go`, `to`…) trong lúc gõ dở. Muốn tắt: thêm `ZSH_HIGHLIGHT_STYLES[path]=none` và `ZSH_HIGHLIGHT_STYLES[path_prefix]=none` vào cuối `~/.zshrc` |
@@ -106,7 +106,7 @@ Sau khi gỡ, xoá BeKey khỏi **Input Sources**.
 | `Sources/Engine.swift` | Chuyển chuỗi phím thành chữ Việt (không giữ trạng thái) |
 | `Sources/KeyTap.swift` | Gõ bằng phím thật (event tap, cần Accessibility): chặn phím, chèn Backspace và chữ đúng |
 | `Sources/InputController.swift` | Kết nối InputMethodKit: cho KeyTap biết ô nhập đang dùng; khi chưa có Accessibility thì tự ghi chữ vào ứng dụng; menu Telex/VNI |
-| `Sources/SecureInput.swift` | Tự bật lại BeKey khi ô mật khẩu (Secure Input) đã ép sang ABC mà macOS không trả lại |
+| `Sources/SecureInput.swift` | Ô mật khẩu (Secure Input): tự bật lại BeKey khi macOS không trả lại; báo bằng thông báo nhỏ khi ứng dụng khác giữ khoá |
 | `Sources/main.swift` | Khởi động bộ gõ, lệnh `--install` |
 | `Casks/bekey.rb` | Công thức cài đặt qua Homebrew |
 

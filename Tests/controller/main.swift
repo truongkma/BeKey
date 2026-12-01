@@ -105,6 +105,11 @@ do {   // realistic: right after Enter the first report is late once, the next k
     for c in "ddaay " { if !ic.handle(key(c), client: m) { m.typeByApp(String(c)) } }
     let ok = m.str == "đi\rđây "; if !ok { fails += 1 }; if !ok { print("FAIL late-once after Enter ->", m.str) }
 }
+// Secure input: the toast is for an app the user has left (Chrome in the background), never the holder itself.
+for (holder, front, want) in [(nil, 1, false), (Int32(5), Int32(5), false), (Int32(5), Int32(9), true), (Int32(5), nil, true)] as [(pid_t?, pid_t?, Bool)]
+where SecureInput.blocksOthers(holder: holder, front: front) != want {
+    fails += 1; print("FAIL blocksOthers holder=\(String(describing: holder)) front=\(String(describing: front))")
+}
 // Composer (KeyTap): a screen that only gets keys, like a terminal. "<" = Backspace.
 // A real Backspace deletes one Character; injected text is appended where the caret is (the end).
 func composed(_ typed: String, _ method: TypingMethod = .telex) -> String {

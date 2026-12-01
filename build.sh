@@ -8,7 +8,7 @@ mkdir -p build
 
 swiftc -swift-version 5 Sources/Engine.swift Tests/main.swift -o build/enginetest
 ./build/enginetest
-swiftc -swift-version 5 Sources/Engine.swift Sources/KeyTap.swift Sources/InputController.swift Tests/controller/main.swift -o build/controllertest
+swiftc -swift-version 5 Sources/Engine.swift Sources/KeyTap.swift Sources/InputController.swift Sources/SecureInput.swift Tests/controller/main.swift -o build/controllertest
 ./build/controllertest | tail -1
 
 APP=build/BeKey.app
