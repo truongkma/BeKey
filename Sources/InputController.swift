@@ -70,6 +70,15 @@ final class InputController: IMKInputController {
                 return false
             }
             let engine = Engine(method: Settings.method)   // one character off, the tone stays (tiếng -> tiến)
+            // On screen (not marked text): the app deletes that character itself, only follow it. Safari ignores
+            // an empty insertText, so deleting through it left the character there and the caret off by one.
+            // No keys give it back ("ngườ": no word ends in ươ): stop composing that word, like Composer.
+            if !marked, let gone = shown.last {
+                shown.removeLast()
+                if caret != NSNotFound { caret -= gone.utf16.count; known = caret }
+                if let k = engine.keys(for: shown, typed: keys), !k.isEmpty { keys = k } else { reset() }
+                return false
+            }
             keys = engine.keys(for: String(engine.convert(keys).dropLast()), typed: keys) ?? String(keys.dropLast())
             show(client)
             return true

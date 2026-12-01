@@ -68,14 +68,20 @@ final class KeyTap {
     /// must pass every key through.
     var enabled = true   // tests turn it off: they must never install a real event tap
 
+    /// Safari (WebKit) applies injected keys out of order: measured, "ee" inserted "ê" before the Backspace
+    /// ran ("nguyeen" -> "nguyêễ"), and real keys landed in between. There the input method types instead
+    /// (insertText with a replacement range, which WebKit applies in order).
+    private static let notHere: Set<String> = ["com.apple.Safari", "com.apple.SafariTechnologyPreview"]
+
     func owns(_ app: String?) -> Bool {
-        guard enabled, app != nil else { return false }
+        guard enabled, let app, !Self.notHere.contains(app) else { return false }
         if tap == nil { start() }
         return tap != nil
     }
 
     /// The input method became active in a field of `app`.
     func activate(_ app: String?, by controller: AnyObject, keepWord: Bool = false) {
+        let app = Self.notHere.contains(app ?? "") ? nil : app   // nil: the tap stays out of that field
         if !keepWord || owner !== controller || client != app { composer.reset() }
         client = app; owner = controller
     }

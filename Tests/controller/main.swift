@@ -86,6 +86,7 @@ for lag in 0...2 {
     run("ddaaay<<y ", "đay ", lag: lag)   // "đaay" minus 2 characters is "đa"
     run("tesst ", "test ", lag: lag)
     run("tieengs<g nguwowif<<owif ", "tiếng người ", lag: lag)   // Backspace keeps the tone
+    run("nguwowif<i chaasn<<<hos dduwowngf<<<<<ddi ", "người chó đi ", lag: lag)
     run("worktree wotree suarw ", "worktree wotree sửa ", lag: lag)
     run("ddi|ddaay ", "đây đi", lag: lag)
     run("ddi <ddaay ", "điđây ", lag: lag)
