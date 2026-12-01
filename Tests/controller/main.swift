@@ -85,6 +85,7 @@ for lag in 0...2 {
     run("Vieejt Nam hoawcj tieengs ", "Việt Nam hoặc tiếng ", lag: lag, prefix: "xin ")
     run("ddaaay<<y ", "đây ", lag: lag)
     run("tesst ", "test ", lag: lag)
+    run("worktree wotree suarw ", "worktree wotree sửa ", lag: lag)
     run("ddi|ddaay ", "đây đi", lag: lag)
     run("ddi <ddaay ", "điđây ", lag: lag)
     if lag == 0 { run("ddi\rddaay ", "đi\rđây ", lag: lag) }
@@ -94,6 +95,7 @@ for lag in 0...2 {
         run("ddi ddaay Vieejt Nam nguwowif hoawcj tieengs ", "đi đây Việt Nam người hoặc tiếng ", lag: lag, prefix: "xin ", app: app)
         run("ddaaay<<y tesst ddi|ddaay ", "đây đây test đi", lag: lag, app: app)
         run("ddi<<<<tooi\rddi ", "tôi\rđi ", lag: lag, app: app)
+        run("worktree wotree suarw ", "worktree wotree sửa ", lag: lag, app: app)
     }
 }
 do {   // realistic: right after Enter the first report is late once, the next key sees the truth
@@ -124,7 +126,7 @@ for (typed, want) in [
     ("ddi ddaay Vieejt Nam nguwowif hoawcj tieengs, dduwowcj", "đi đây Việt Nam người hoặc tiếng, được"),
     ("tesst classs html telex", "test class html telex"),
     ("ddaaay<<y", "đây"), ("ddi<<<<tooi", "tôi"), ("tooi<<", "t"), ("ab<<<<cd", "cd"),
-    ("w ww uow uowi", "ư w uơ ươi"), ("moiw", "mơi"), ("dduwowcj", "được"),
+    ("w ww uow uowi", "ư w uơ ươi"), ("moiw", "mơi"), ("worktree wotree suarw", "worktree wotree sửa"), ("dduwowcj", "được"),
 ] where composed(typed) != want {
     fails += 1; print("FAIL composer", typed, "->", composed(typed), "want", want)
 }

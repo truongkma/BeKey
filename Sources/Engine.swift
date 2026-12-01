@@ -31,10 +31,11 @@ struct Engine {
             let c = Character(k.lowercased())
             let before = (tone, w.map(\.mod))
             if !apply(c, &w, &tone) {
-                // Pressed twice to undo ("tesst", "aaa"): the first press must not survive in raw either.
+                // Pressed twice in a row to undo ("tesst", "aaa"): the first press must not survive in raw either.
+                // Only when adjacent: in "worktree" the 2nd r cancels the tone but both r's are real letters.
                 if before.0 != tone || before.1 != w.map(\.mod),
-                   let j = raw.lastIndex(where: { Character($0.lowercased()) == c }) {
-                    raw.remove(at: j)
+                   let p = raw.last, Character(p.lowercased()) == c {
+                    raw.removeLast()
                 }
                 w.append(Letter(ch: c, upper: k.isUppercase))
             }
@@ -62,7 +63,9 @@ struct Engine {
         case (.telex, "w"):
             if hornUO(&w) { return true }
             // w modifies the last of a/o/u: "hoaw" -> "hoă", "thow" -> "thơ"
-            if let i = w.lastIndex(where: { "aou".contains($0.ch) }) {
+            if var i = w.lastIndex(where: { "aou".contains($0.ch) }) {
+                // "ua" + w is "ưa" (suarw -> sửa); "uă" only exists after q (quăn)
+                if w[i].ch == "a", i > 0, w[i - 1].ch == "u", w[i - 1].mod == .none, !(i > 1 && w[i - 2].ch == "q") { i -= 1 }
                 let mod: Mod = w[i].ch == "a" ? .breve : .horn
                 if w[i].mod == mod { w[i].mod = .none; return false }
                 w[i].mod = mod
