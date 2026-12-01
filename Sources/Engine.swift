@@ -170,3 +170,46 @@ struct Engine {
         return out.precomposedStringWithCanonicalMapping   // NFC: a + ̂ + ́ -> ấ
     }
 }
+
+private let toneKeys: [Character: (telex: Character, vni: Character)] =
+    ["\u{301}": ("s", "1"), "\u{300}": ("f", "2"), "\u{309}": ("r", "3"), "\u{303}": ("x", "4"), "\u{323}": ("j", "5")]
+
+extension Engine {
+    /// Keystrokes for `text` after a Backspace. Not the typed keys minus the last one: that drops the tone
+    /// typed last ("tiếng" -> "tiên", "người" -> "nguơ"). A shorter run of the typed keys if it gives `text`
+    /// (keeps raw words like "worktre" as typed), else `text` typed afresh; nil if neither gives it back.
+    func keys(for text: String, typed: String) -> String? {
+        var k = typed
+        while !k.isEmpty {
+            k.removeLast()
+            if (k.isEmpty ? "" : convert(k)) == text { return k }
+        }
+        let fresh = Engine.keys(for: text, vni: method == .vni, toneEarly: false)
+        return convert(fresh) == text ? fresh : nil
+    }
+
+    /// The keystrokes that type `word`. toneEarly: the tone key right after its vowel, not at the word's end.
+    static func keys(for word: String, vni: Bool, toneEarly: Bool, uoShort: Bool = false) -> String {
+        var out = "", tone = ""
+        for ch in word {
+            if ch == "đ" || ch == "Đ" { let d = ch == "Đ" ? "D" : "d"; out += d + (vni ? "9" : d); continue }
+            let scalars = Array(String(ch).decomposedStringWithCanonicalMapping.unicodeScalars)
+            let base = Character(scalars[0])
+            var keys = String(base), t = ""
+            for m in scalars.dropFirst() {
+                switch m {
+                case "\u{302}": keys += vni ? "6" : String(base)
+                case "\u{306}": keys += vni ? "8" : "w"
+                case "\u{31B}": keys += vni ? "7" : "w"
+                default: if let k = toneKeys[Character(m)] { t = String(vni ? k.vni : k.telex) }
+                }
+            }
+            // Telex: a 2nd plain a/e/o right after the same letter must be typed 3x ("booong" -> boong)
+            if !vni, !scalars.contains("\u{302}"), "aeo".contains(base), out.last == base { keys += String(base) }
+            out += keys
+            if toneEarly { out += t } else if !t.isEmpty { tone = t }
+        }
+        if uoShort { out = out.replacingOccurrences(of: "uwow", with: "uow") }   // "nguowif" style
+        return out + tone
+    }
+}

@@ -20,30 +20,25 @@ struct Composer {
         return show(Engine(method: method).convert(keys), typed: ch)
     }
 
-    /// Backspace removes one character as shown ("tôi" -> "tô" -> "t"), not one keystroke ("tô" -> "to"):
-    /// drop keystrokes until the word is a character shorter.
+    /// Backspace removes the last character as shown and nothing else ("tiếng" -> "tiến", "tôi" -> "tô"):
+    /// the real key does exactly that, so it always passes; only the keystrokes are rebuilt for what is left.
     mutating func backspace(method: TypingMethod) -> Action {
         guard !keys.isEmpty else { return .pass }   // nothing composed: an ordinary Backspace
-        let engine = Engine(method: method), target = shown.count - 1
-        var text = ""
-        repeat {
-            keys.removeLast()
-            text = keys.isEmpty ? "" : engine.convert(keys)
-        } while !keys.isEmpty && text.count > target
-        return show(text, typed: nil)
+        let text = String(shown.dropLast())
+        if let k = Engine(method: method).keys(for: text, typed: keys), !k.isEmpty { keys = k; shown = text } else { reset() }
+        return .pass
     }
 
     /// Change the screen from `shown` to `text` with the fewest Backspaces. If the key itself does exactly
-    /// that (a plain letter appended, a Backspace removing the last character), let it through.
-    private mutating func show(_ text: String, typed: Character?) -> Action {
+    /// that (a plain letter appended), let it through.
+    private mutating func show(_ text: String, typed: Character) -> Action {
         let old = Array(shown), new = Array(text)
         var common = 0
         while common < old.count, common < new.count, old[common] == new[common] { common += 1 }
         let back = old.count - common, tail = String(new[common...])
         shown = text
         if keys.isEmpty { keys = ""; shown = "" }
-        if let typed, back == 0, tail == String(typed) { return .pass }
-        if typed == nil, back == 1, tail.isEmpty { return .pass }
+        if back == 0, tail == String(typed) { return .pass }
         return .replace(back: back, text: tail)
     }
 }

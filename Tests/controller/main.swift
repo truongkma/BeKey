@@ -83,8 +83,9 @@ func run(_ typed: String, _ want: String, lag: Int, prefix: String = "", app: St
 for lag in 0...2 {
     run("ddaay tooi ddaay nguwowif ", "đây tôi đây người ", lag: lag)
     run("Vieejt Nam hoawcj tieengs ", "Việt Nam hoặc tiếng ", lag: lag, prefix: "xin ")
-    run("ddaaay<<y ", "đây ", lag: lag)
+    run("ddaaay<<y ", "đay ", lag: lag)   // "đaay" minus 2 characters is "đa"
     run("tesst ", "test ", lag: lag)
+    run("tieengs<g nguwowif<<owif ", "tiếng người ", lag: lag)   // Backspace keeps the tone
     run("worktree wotree suarw ", "worktree wotree sửa ", lag: lag)
     run("ddi|ddaay ", "đây đi", lag: lag)
     run("ddi <ddaay ", "điđây ", lag: lag)
@@ -93,7 +94,7 @@ for lag in 0...2 {
     for app in ["com.stablyai.orca", "com.microsoft.VSCode"] {   // terminal or not: always composed
         run("tooi ddang test gox thuwr nhuwng khoong bij thieeus daaus ", "tôi đang tét gõ thử nhưng không bị thiếu dấu ", lag: lag, app: app)
         run("ddi ddaay Vieejt Nam nguwowif hoawcj tieengs ", "đi đây Việt Nam người hoặc tiếng ", lag: lag, prefix: "xin ", app: app)
-        run("ddaaay<<y tesst ddi|ddaay ", "đây đây test đi", lag: lag, app: app)
+        run("ddaaay<<y tesst ddi|ddaay ", "đây đay test đi", lag: lag, app: app)
         run("ddi<<<<tooi\rddi ", "tôi\rđi ", lag: lag, app: app)
         run("worktree wotree suarw ", "worktree wotree sửa ", lag: lag, app: app)
     }
@@ -130,7 +131,10 @@ for (typed, want) in [
     ("tooi ddang gox thuwr nhuwng khoong bij thieeus daaus", "tôi đang gõ thử nhưng không bị thiếu dấu"),
     ("ddi ddaay Vieejt Nam nguwowif hoawcj tieengs, dduwowcj", "đi đây Việt Nam người hoặc tiếng, được"),
     ("tesst classs html telex", "test class html telex"),
-    ("ddaaay<<y", "đây"), ("ddi<<<<tooi", "tôi"), ("tooi<<", "t"), ("ab<<<<cd", "cd"),
+    ("ddaaay<<y", "đay"), ("ddi<<<<tooi", "tôi"), ("tooi<<", "t"), ("ab<<<<cd", "cd"),
+    // Backspace deletes one character as shown, the tone stays, and typing on continues the word.
+    ("tieengs<", "tiến"), ("vieetj<", "việ"), ("nguwowif<", "ngườ"), ("dduwowngf<<", "đườ"), ("hoawcj<", "hoặ"),
+    ("tieengs<g", "tiếng"), ("nguwowif<i", "người"), ("tieengs<<<eengs", "tiếng"), ("suarw<a", "sửa"), ("worktree<<ee", "worktree"),
     ("w ww uow uowi", "ư w uơ ươi"), ("moiw", "mơi"), ("worktree wotree suarw", "worktree wotree sửa"), ("dduwowcj", "được"),
 ] where composed(typed) != want {
     fails += 1; print("FAIL composer", typed, "->", composed(typed), "want", want)

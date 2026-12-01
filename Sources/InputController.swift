@@ -69,7 +69,8 @@ final class InputController: IMKInputController {
                 known = known > 0 && known != NSNotFound ? known - 1 : NSNotFound
                 return false
             }
-            keys.removeLast()
+            let engine = Engine(method: Settings.method)   // one character off, the tone stays (tiếng -> tiến)
+            keys = engine.keys(for: String(engine.convert(keys).dropLast()), typed: keys) ?? String(keys.dropLast())
             show(client)
             return true
         }
