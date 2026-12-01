@@ -87,6 +87,7 @@ Sau khi gỡ, xoá BeKey khỏi **Input Sources**.
 | Không thấy BeKey khi bấm **+** | Đăng xuất rồi đăng nhập lại, sau đó thêm lại |
 | Không thấy biểu tượng **V** trên thanh menu (thường sau khi cài lại) | Trong **Input Sources**, xoá BeKey (**−**) rồi thêm lại (**+**) |
 | Đã chọn BeKey nhưng gõ không ra dấu | Chạy `open ~/Library/Input\ Methods/BeKey.app`. Nếu vẫn không được ở một ứng dụng đã mở từ trước, thoát hẳn ứng dụng đó (⌘Q) rồi mở lại |
+| Sau khi vào ô mật khẩu, máy kẹt ở **ABC** và không chọn lại được BeKey (kể cả ở ứng dụng khác) | Không phải BeKey: ô mật khẩu bật **Secure Input**, và trình duyệt (Chrome, Safari) vẫn giữ nó khi bạn Tab sang nút hoặc chuyển sang ứng dụng khác mà chưa rời ô. Trong lúc đó macOS khoá mọi bộ gõ về ABC. Quay lại trình duyệt, click vào một ô nhập bất kỳ (hoặc đóng trang đó): BeKey hoạt động lại ngay |
 | Có ký tự lạ hoặc chữ bị lặp | Kiểm tra xem còn bộ gõ tiếng Việt nào khác đang chạy không và tắt nó |
 | Có gạch chân khi gõ | Nhìn biểu tượng trên thanh menu: nếu không phải **V** thì bạn đang dùng bộ Telex của macOS; xoá nó khỏi Input Sources. Nếu đúng là BeKey: kiểm tra quyền **Accessibility** của BeKey (bật lại công tắc), rồi chạy `pkill -x BeKey; open ~/Library/Input\ Methods/BeKey.app` |
 | Trong terminal, 1–2 ký tự bị gạch chân rồi mất (vd. khi gõ "gõ", "tôi") | Không phải BeKey: plugin **zsh-syntax-highlighting** gạch chân chữ trùng tên thư mục/lệnh (`go`, `to`…) trong lúc gõ dở. Muốn tắt: thêm `ZSH_HIGHLIGHT_STYLES[path]=none` và `ZSH_HIGHLIGHT_STYLES[path_prefix]=none` vào cuối `~/.zshrc` |
