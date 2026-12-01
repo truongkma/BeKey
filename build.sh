@@ -2,6 +2,7 @@
 # ./build.sh          -> test engine + build build/BeKey.app
 # ./build.sh install  -> also install into ~/Library/Input Methods and enable it
 set -e
+MODE=$1   # saved: the signing step below reuses "$@" for the keychain list
 cd "$(dirname "$0")"
 mkdir -p build
 
@@ -47,7 +48,7 @@ LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchService
 "$LSREG" -u "$APP" 2>/dev/null || true
 echo "built $APP"
 
-if [ "$1" = install ]; then
+if [ "$MODE" = install ]; then
   DEST="${HOME:?}/Library/Input Methods/BeKey.app"
   pkill -x BeKey || true          # stop the old binary; relaunched below
   # Overwrite in place: deleting the bundle first makes Input Sources lose track of BeKey
