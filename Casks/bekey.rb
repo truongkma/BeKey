@@ -1,6 +1,6 @@
 cask "bekey" do
-  version "1.0.13"
-  sha256 "b900205a9d68efd501c121518c462e01c746c99456e03beecebd2ec8d1119dc5"
+  version "1.0.14"
+  sha256 "712838a5710e1d022e2a8ddc4e5278c1cec652e4a31744bc6c78e2186bedcf42"
 
   url "https://github.com/truongkma/BeKey/releases/download/v#{version}/BeKey-#{version}.zip"
   name "BeKey"
