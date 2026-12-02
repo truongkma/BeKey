@@ -30,7 +30,9 @@ final class Mock: NSObject, IMKTextInput {
         mark = s.isEmpty ? nil : NSRange(location: range.location, length: s.count)
         pos = range.location + s.count; record()
     }
+    var staleReads = 0   // the next N reports are stale (one whole key's worth)
     func selectedRange() -> NSRange {
+        if staleReads > 0 { staleReads -= 1; return NSRange(location: oncePos, length: 0) }
         if staleOnce { staleOnce = false; return NSRange(location: oncePos, length: 0) }
         return NSRange(location: reported(), length: 0)
     }
@@ -106,6 +108,19 @@ do {   // realistic: right after Enter the first report is late once, the next k
     _ = ic.handle(key("\r", 36), client: m); let p = m.pos; m.typeByApp("\r"); m.staleOnce = true; m.oncePos = p
     for c in "ddaay " { if !ic.handle(key(c), client: m) { m.typeByApp(String(c)) } }
     let ok = m.str == "đi\rđây "; if !ok { fails += 1 }; if !ok { print("FAIL late-once after Enter ->", m.str) }
+}
+do {   // Chrome AI chat: after Enter the field is cleared, but the first key still sees the old (far) caret
+    let m = Mock(lag: 0); let ic = InputController(); clock += 5
+    for c in "abcdefghij" { m.typeByApp(String(c)) }
+    for c in "ddi" { _ = ic.handle(key(c), client: m) }
+    _ = ic.handle(key("\r", 36), client: m); m.typeByApp("\r"); let p = m.pos
+    m.text = []; m.pos = 0; m.history = [0]; m.mark = nil   // sent: field cleared
+    m.staleReads = 99; m.oncePos = p   // every read during the first key is stale
+    for (i, c) in "ddaay ".enumerated() {
+        if !ic.handle(key(c), client: m) { m.typeByApp(String(c)) }
+        if i == 0 { m.staleReads = 0 }
+    }
+    let ok = m.str == "ddây "   /* key sent on the stale report is lost, the rest composes */ && m.broke.isEmpty; if !ok { fails += 1 }; if !ok { print("FAIL stale caret after cleared field ->", m.str) }
 }
 // Secure input: the toast is for an app the user has left (Chrome in the background), never the holder itself.
 for (holder, front, want) in [(nil, 1, false), (Int32(5), Int32(5), false), (Int32(5), Int32(9), true), (Int32(5), nil, true)] as [(pid_t?, pid_t?, Bool)]
