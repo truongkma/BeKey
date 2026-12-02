@@ -58,6 +58,10 @@ final class InputController: IMKInputController {
             let location = client.selectedRange().location
             if !fast, location != NSNotFound, location != caret {
                 reset()   // after a pause the app's caret is reliable: the user clicked / moved it
+            } else if fast, location != NSNotFound, caret != NSNotFound, caret - location > keys.count + 2 {
+                // Chrome keeps reporting the old caret after Enter, then clears the field: a late report lags
+                // by a few characters at most, so a bigger gap means the field changed.
+                reset(); known = NSNotFound
             } else if guessed, keys.count == 1, location != NSNotFound, location > caret {
                 before += location - caret   // that first report was late (e.g. right after Enter)
                 caret = location
